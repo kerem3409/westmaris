@@ -56,10 +56,10 @@ def cinematic_hero(en, h):
         ('uludag','Uludağ','Uludağ','Bursa','Uludağ','Bursa ve Uludağ’da özel ulaşım.','Private transport in Bursa and Uludağ.')]
     # Each scene combines separate destination and vehicle photos through organic masks.
     compositions={
-        'istanbul':('city-istanbul.webp','car-istanbul.webp','M.73 0H1V.86C.79 .79 .63 .67 .48 .53C.37 .44 .29 .43 .39 .32C.49 .21 .51 .07 .73 0Z','M0 .36C.20 .38 .35 .46 .47 .57C.62 .72 .79 .81 1 .90V1H0Z'),
+        'istanbul':('city-istanbul.webp','car-istanbul.webp','M.73 0H1V.79C.90 .69 .86 .54 .76 .48C.62 .39 .45 .44 .39 .32C.49 .21 .51 .07 .73 0Z','M0 .36C.24 .37 .42 .43 .60 .45C.76 .47 .82 .54 .88 .65C.94 .75 .97 .80 1 .83V1H0Z'),
         'ege':('ege.jpg','service-2.jpg','M1 .40V1H0V.96C.10 .80 .28 .79 .44 .67C.62 .55 .71 .43 1 .40Z','M.69 0H1V.35C.74 .38 .58 .50 .42 .62C.25 .73 .12 .74 0 .88V.42C.24 .41 .44 .35 .53 .23C.59 .15 .62 .05 .69 0Z'),
-        'bodrum':('city-bodrum.webp','car-bodrum.webp','M.78 0H1V.79C.84 .74 .70 .59 .55 .49C.42 .41 .36 .36 .48 .26C.64 .14 .66 .06 .78 0Z','M0 .43C.18 .40 .37 .45 .54 .53C.69 .62 .82 .77 1 .83V1H0Z'),
-        'uludag':('city-uludag.webp','car-uludag.webp','M.70 0H1V.89C.80 .77 .73 .61 .59 .57C.47 .54 .35 .48 .42 .36C.51 .22 .57 .08 .70 0Z','M0 .41C.20 .38 .40 .54 .58 .61C.75 .67 .77 .83 1 .93V1H0Z')
+        'bodrum':('city-bodrum.webp','car-bodrum.webp','M.78 0H1V.78C.90 .68 .85 .52 .72 .46C.57 .39 .40 .44 .48 .26C.64 .14 .66 .06 .78 0Z','M0 .42C.20 .38 .40 .42 .60 .45C.75 .47 .83 .56 .88 .64C.94 .72 .97 .79 1 .82V1H0Z'),
+        'uludag':('city-uludag.webp','car-uludag.webp','M.70 0H1V.82C.88 .74 .85 .57 .73 .49C.62 .42 .38 .45 .42 .36C.51 .22 .57 .08 .70 0Z','M0 .40C.22 .37 .40 .41 .60 .46C.75 .50 .82 .57 .88 .68C.93 .77 .97 .83 1 .86V1H0Z')
     }
     slides=[]
     for i,(key,tr,eng,start,end,caption,cap_en) in enumerate(scenes):

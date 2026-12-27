@@ -286,3 +286,21 @@ body{font-family:Arial,Helvetica,sans-serif}
 /* The Istanbul close-up keeps its grille inside the curved vehicle panel. */
 .hero-stage .flow-istanbul .flow-vehicle{background:linear-gradient(135deg,#14191e 35%,#0c2035 88%)}
 .hero-stage .flow-istanbul .flow-vehicle img{width:79%;height:59%;left:-13%;bottom:3%;object-fit:contain;object-position:left bottom}
+
+/* Fit the complete vehicle into the widened organic panel, never zoom-crop it. */
+.hero-stage .flow-istanbul .flow-vehicle,
+.hero-stage .flow-bodrum .flow-vehicle,
+.hero-stage .flow-uludag .flow-vehicle{background:radial-gradient(ellipse at 30% 72%,#24313e 0%,#132333 46%,#0c2035 82%)}
+.hero-stage .flow-istanbul .flow-vehicle img,
+.hero-stage .flow-bodrum .flow-vehicle img,
+.hero-stage .flow-uludag .flow-vehicle img{left:2%;top:49%;bottom:auto;width:76%;height:40%;object-fit:contain;object-position:50% 50%;transform:translateX(-1%);transition:transform 1s ease;filter:drop-shadow(0 4px 12px #08142360);border-radius:12px}
+.hero-stage .flow-scene.active .flow-vehicle img{transform:none}
+.hero-stage .flow-istanbul .flow-vehicle:after,
+.hero-stage .flow-bodrum .flow-vehicle:after,
+.hero-stage .flow-uludag .flow-vehicle:after{background:none}
+@media(max-width:900px){
+ .hero-stage .flow-istanbul .flow-vehicle img,
+ .hero-stage .flow-bodrum .flow-vehicle img,
+ .hero-stage .flow-uludag .flow-vehicle img{left:2%;width:76%;top:49%;height:39%}
+}
+@media(prefers-reduced-motion:reduce){.hero-stage .flow-vehicle img{transition:none!important;transform:none!important}}
