@@ -5,6 +5,7 @@ if(form){
  const en=document.documentElement.lang==='en',service=form.querySelector('#service'),to=form.querySelector('#destination'),toLabel=form.querySelector('[for=destination-choice]');
  function updateFields(){
   const hire=['chauffeur','event'].includes(service.value);
+  document.querySelectorAll('[data-quick-service]').forEach(a=>a.classList.toggle('active',a.dataset.quickService===service.value));
   toLabel.textContent=hire?(en?'Itinerary / duration':'Güzergâh / süre'):(en?'Destination':'Nereye?');
   to.setAttribute('aria-label',toLabel.textContent);
   to.placeholder=hire?(en?'e.g. Ephesus, full day':'Örn. Efes, tam gün'):(en?'Hotel or address':'Otel veya adres');
@@ -51,10 +52,23 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const slides=[...document.querySelectorAll('.hero-slide')], dots=[...document.querySelectorAll('[data-slide]')], pause=document.querySelector('.slide-pause');
 if(slides.length&&pause){
  let current=0,timer=null,paused=reduced.matches;
+ const hero=slides[0].closest('.hero'),caption=hero.querySelector('.hero-scene-caption');
  const en=document.documentElement.lang==='en';
- function go(i){current=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(j===current)))}
- function update(){clearInterval(timer);timer=null;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?(en?'Play slideshow':'Görselleri oynat'):(en?'Pause slideshow':'Görselleri duraklat'));if(!paused&&!document.hidden)timer=setInterval(()=>go(current+1),7000)}
+ function go(i){current=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(j===current)));if(caption)caption.textContent=slides[current].dataset.heroCaption||''}
+ function update(){clearInterval(timer);timer=null;hero.classList.toggle('is-paused',paused);pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?(en?'Play slideshow':'Görselleri oynat'):(en?'Pause slideshow':'Görselleri duraklat'));if(!paused&&!document.hidden)timer=setInterval(()=>go(current+1),7000)}
  dots.forEach((d,i)=>d.addEventListener('click',()=>{go(i);update()}));pause.addEventListener('click',()=>{paused=!paused;update()});document.addEventListener('visibilitychange',update);reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;update()});update();
+}
+if(form){
+ const service=form.querySelector('#service'),cards=[...document.querySelectorAll('[data-quick-service]')];
+ function syncCards(){cards.forEach(a=>a.classList.toggle('active',a.dataset.quickService===service.value))}
+ service.addEventListener('change',syncCards);
+ cards.forEach(a=>a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();setService(a.dataset.quickService);syncCards();
+  document.querySelector('#talep').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+  form.querySelector('#origin-choice').focus({preventScroll:true});
+ }));
+ syncCards();
 }
 const rail=document.querySelector('.dest-rail'),galleryButtons=[...document.querySelectorAll('[data-gallery]')];
 if(rail){const update=()=>{galleryButtons[0].disabled=rail.scrollLeft<3;galleryButtons[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-3};galleryButtons.forEach(b=>b.addEventListener('click',()=>rail.scrollBy({left:Number(b.dataset.gallery)*(rail.querySelector('.destination-card').offsetWidth+15),behavior:reduced.matches?'instant':'smooth'})));rail.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update()}
