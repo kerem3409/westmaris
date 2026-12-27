@@ -1,0 +1,93 @@
+const menu=document.querySelector('.mobilemenu'),nav=document.querySelector('.nav');menu?.addEventListener('click',()=>{let open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu?.setAttribute('aria-expanded','false')}));
+const form=document.querySelector('#request');
+let setService;
+if(form){
+ const en=document.documentElement.lang==='en',service=form.querySelector('#service'),to=form.querySelector('#destination'),toLabel=form.querySelector('[for=destination]'),from=form.querySelector('#origin');
+ function updateFields(){
+  const hire=['chauffeur','event'].includes(service.value);
+  toLabel.textContent=hire?(en?'Itinerary / duration':'Güzergâh / süre'):(en?'Destination':'Nereye?');
+  to.placeholder=hire?(en?'e.g. Ephesus, full day':'Örn. Efes, tam gün'):(en?'Hotel or address':'Otel veya adres');
+  document.querySelector('.confirmation')?.classList.remove('show');
+ }
+ setService=(value)=>{if([...service.options].some(o=>o.value===value))service.value=value;updateFields()};
+ service.addEventListener('change',updateFields);
+ const query=new URLSearchParams(location.search);
+ setService(query.get('service')||(query.get('mode')==='hire'?'event':query.get('mode')==='transfer'?'airport':''));
+ if(query.get('from'))from.value=query.get('from');
+ if(query.get('to'))to.value=query.get('to');
+ const date=form.querySelector('#date'),local=new Date();local.setMinutes(local.getMinutes()-local.getTimezoneOffset());date.min=local.toISOString().slice(0,16);
+ form.addEventListener('input',()=>document.querySelector('.confirmation')?.classList.remove('show'));
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const value=new FormData(form),label=service.selectedOptions[0].textContent;
+  const lines=en?['Private transport request','Service: '+label,'Pickup: '+value.get('origin'),'Destination / itinerary: '+value.get('destination'),'Date: '+value.get('date').replace('T',' '),'Passengers: '+value.get('pax')]:['Özel ulaşım talebi','Hizmet: '+label,'Alış: '+value.get('origin'),'Varış / güzergâh: '+value.get('destination'),'Tarih: '+value.get('date').replace('T',' '),'Yolcu: '+value.get('pax')];
+  const panel=document.querySelector('.confirmation');panel.classList.add('show');panel.querySelector('textarea').value=lines.join('\n');panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ document.querySelector('#copy').addEventListener('click',async()=>{const t=document.querySelector('.confirmation textarea');try{await navigator.clipboard.writeText(t.value);document.querySelector('#copystatus').textContent=en?'Copied.':'Kopyalandı.'}catch{t.focus();t.select();document.querySelector('#copystatus').textContent=en?'Select and copy the text.':'Metni seçip kopyalayabilirsiniz.'}});
+}
+
+// Scenic photo transitions and accessible, manual destination carousel.
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const slides=[...document.querySelectorAll('.hero-slide')], dots=[...document.querySelectorAll('[data-slide]')], pause=document.querySelector('.slide-pause');
+if(slides.length&&pause){
+ let current=0,timer=null,paused=reduced.matches;
+ const en=document.documentElement.lang==='en';
+ function go(i){current=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(j===current)))}
+ function update(){clearInterval(timer);timer=null;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?(en?'Play slideshow':'Görselleri oynat'):(en?'Pause slideshow':'Görselleri duraklat'));if(!paused&&!document.hidden)timer=setInterval(()=>go(current+1),7000)}
+ dots.forEach((d,i)=>d.addEventListener('click',()=>{go(i);update()}));pause.addEventListener('click',()=>{paused=!paused;update()});document.addEventListener('visibilitychange',update);reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;update()});update();
+}
+const rail=document.querySelector('.dest-rail'),galleryButtons=[...document.querySelectorAll('[data-gallery]')];
+if(rail){const update=()=>{galleryButtons[0].disabled=rail.scrollLeft<3;galleryButtons[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-3};galleryButtons.forEach(b=>b.addEventListener('click',()=>rail.scrollBy({left:Number(b.dataset.gallery)*(rail.querySelector('.destination-card').offsetWidth+15),behavior:reduced.matches?'instant':'smooth'})));rail.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update()}
+if('IntersectionObserver' in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('motion-visible');observer.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.reveal').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('motion-pending');observer.observe(e)}})}
+
+// Service map: select and filter actual named locations; no live tracking.
+const coverage=document.querySelector('[data-coverage-map]');
+if(coverage){
+ const en=document.documentElement.lang==='en',nodes=[...coverage.querySelectorAll('[data-map-point]')],filters=[...coverage.querySelectorAll('[data-map-filter]')],details=[...coverage.querySelectorAll('[data-map-detail]')],connections=[...coverage.querySelectorAll('.map-connection')],pause=coverage.querySelector('.map-pause');
+ let region='all',selected='ist',paused=reduced.matches;
+ function select(key){
+  selected=key;
+  nodes.forEach(n=>{const active=n.dataset.mapPoint===key;n.classList.toggle('selected',active);n.setAttribute('aria-pressed',String(active))});
+  details.forEach(d=>d.hidden=d.dataset.mapDetail!==key);
+  connections.forEach(c=>c.classList.toggle('highlight',c.dataset.start===key||c.dataset.end===key));
+ }
+ function filter(next){
+  region=next;filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapFilter===next)));
+  nodes.forEach(n=>{const excluded=next!=='all'&&n.dataset.region!==next;if(n.tagName.toLowerCase()==='button')n.hidden=excluded;else{n.classList.toggle('dimmed',excluded);n.setAttribute('tabindex',excluded?'-1':'0');n.setAttribute('aria-hidden',String(excluded))}});
+  connections.forEach(c=>c.classList.toggle('dimmed',next!=='all'&&c.dataset.region!==next));
+  if(!nodes.some(n=>n.dataset.mapPoint===selected&&(next==='all'||n.dataset.region===next)))select(next==='ege'?'adb':'ist');
+ }
+ nodes.forEach(n=>{
+  const isList=n.tagName.toLowerCase()==='button';
+  n.addEventListener('click',e=>{
+   select(n.dataset.mapPoint);
+   coverage.classList.add('has-active-selection');
+   if(isList){
+    const marker=nodes.find(m=>m.tagName.toLowerCase()==='g'&&m.dataset.mapPoint===n.dataset.mapPoint);
+    if(marker){
+     // Draw the chosen marker above adjacent points without moving list focus.
+     marker.parentNode.appendChild(marker);
+     if(e.detail>0&&matchMedia('(max-width:740px)').matches){
+      const bounds=marker.getBoundingClientRect();
+      if(bounds.top<90||bounds.bottom>window.innerHeight-24){
+       coverage.querySelector('.map-visual').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+      }
+     }
+    }
+   }
+  });
+  if(!isList)n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.dataset.mapPoint);coverage.classList.add('has-active-selection')}});
+ });
+ filters.forEach(b=>b.addEventListener('click',()=>filter(b.dataset.mapFilter)));
+ function updatePause(){coverage.classList.toggle('paused',paused);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?(en?'Resume movement':'Hareketi başlat'):(en?'Pause movement':'Hareketi duraklat')}
+ pause.addEventListener('click',()=>{paused=!paused;updatePause()});reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;updatePause()});updatePause();select(selected);
+ coverage.querySelectorAll('.map-request').forEach(a=>a.addEventListener('click',e=>{
+  if(!form||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();const url=new URL(a.href),params=url.searchParams,hasDestination=params.has('to');
+  setService(params.get('service')||(params.get('mode')==='hire'?'event':'airport'));
+  const field=form.querySelector(hasDestination?'#destination':'#origin');
+  field.value=params.get(hasDestination?'to':'from')||'';
+  document.querySelector('.confirmation')?.classList.remove('show');
+  document.querySelector('#talep').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+  const target=form.querySelector(hasDestination?'#origin':'#destination');target.focus({preventScroll:true});
+ }));
+}
