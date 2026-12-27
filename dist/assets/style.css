@@ -172,3 +172,5 @@ body{font-family:Arial,Helvetica,sans-serif}
 .map-connection.highlight .map-route-base{stroke:#ffd5a6;stroke-width:3;opacity:1}
 .map-connection.highlight .map-route-flow{stroke:#fff0d8;stroke-width:4}
 @media(max-width:740px){.map-marker.selected .map-selection-ring{r:20;stroke-width:4}.map-marker.selected .map-core{r:10}.map-marker.selected text{stroke-width:6px}}
+
+.location-custom[hidden]{display:none!important}.location-custom:not([hidden]){display:block;margin-top:8px}.location-field select{width:100%;text-overflow:ellipsis}

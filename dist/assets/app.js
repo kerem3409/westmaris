@@ -1,20 +1,41 @@
 const menu=document.querySelector('.mobilemenu'),nav=document.querySelector('.nav');menu?.addEventListener('click',()=>{let open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu?.setAttribute('aria-expanded','false')}));
 const form=document.querySelector('#request');
-let setService;
+let setService,setLocation;
 if(form){
- const en=document.documentElement.lang==='en',service=form.querySelector('#service'),to=form.querySelector('#destination'),toLabel=form.querySelector('[for=destination]'),from=form.querySelector('#origin');
+ const en=document.documentElement.lang==='en',service=form.querySelector('#service'),to=form.querySelector('#destination'),toLabel=form.querySelector('[for=destination-choice]');
  function updateFields(){
   const hire=['chauffeur','event'].includes(service.value);
   toLabel.textContent=hire?(en?'Itinerary / duration':'Güzergâh / süre'):(en?'Destination':'Nereye?');
+  to.setAttribute('aria-label',toLabel.textContent);
   to.placeholder=hire?(en?'e.g. Ephesus, full day':'Örn. Efes, tam gün'):(en?'Hotel or address':'Otel veya adres');
   document.querySelector('.confirmation')?.classList.remove('show');
  }
  setService=(value)=>{if([...service.options].some(o=>o.value===value))service.value=value;updateFields()};
  service.addEventListener('change',updateFields);
+ const locationControls={};
+ for(const key of ['origin','destination']){
+  const choice=form.querySelector('#'+key+'-choice'),input=form.querySelector('#'+key);
+  locationControls[key]={choice,input};
+  choice.addEventListener('change',()=>{
+   const custom=choice.value==='custom';
+   input.hidden=!custom;input.required=custom;
+   input.value=custom?'':choice.value;
+   if(custom)input.focus();
+   document.querySelector('.confirmation')?.classList.remove('show');
+  });
+ }
+ const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ı/g,'i').replace(/[–—-]/g,' ').trim();
+ setLocation=(key,value)=>{
+  const {choice,input}=locationControls[key],normalized=normalize(value);
+  const airport=[...choice.options].find(o=>o.dataset.code&&[o.value,o.textContent,o.dataset.code].some(v=>normalize(v)===normalized));
+  choice.value=airport?airport.value:value?'custom':'';
+  input.hidden=choice.value!=='custom';input.required=!input.hidden;
+  input.value=airport?airport.value:value;
+ };
  const query=new URLSearchParams(location.search);
  setService(query.get('service')||(query.get('mode')==='hire'?'event':query.get('mode')==='transfer'?'airport':''));
- if(query.get('from'))from.value=query.get('from');
- if(query.get('to'))to.value=query.get('to');
+ if(query.get('from'))setLocation('origin',query.get('from'));
+ if(query.get('to'))setLocation('destination',query.get('to'));
  const date=form.querySelector('#date'),local=new Date();local.setMinutes(local.getMinutes()-local.getTimezoneOffset());date.min=local.toISOString().slice(0,16);
  form.addEventListener('input',()=>document.querySelector('.confirmation')?.classList.remove('show'));
  form.addEventListener('submit',e=>{
@@ -84,10 +105,9 @@ if(coverage){
   if(!form||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();const url=new URL(a.href),params=url.searchParams,hasDestination=params.has('to');
   setService(params.get('service')||(params.get('mode')==='hire'?'event':'airport'));
-  const field=form.querySelector(hasDestination?'#destination':'#origin');
-  field.value=params.get(hasDestination?'to':'from')||'';
+  setLocation(hasDestination?'destination':'origin',params.get(hasDestination?'to':'from')||'');
   document.querySelector('.confirmation')?.classList.remove('show');
   document.querySelector('#talep').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
-  const target=form.querySelector(hasDestination?'#origin':'#destination');target.focus({preventScroll:true});
+  const target=form.querySelector(hasDestination?'#origin-choice':'#destination-choice');target.focus({preventScroll:true});
  }));
 }
