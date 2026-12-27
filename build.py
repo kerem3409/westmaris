@@ -54,9 +54,20 @@ def cinematic_hero(en, h):
         ('ege','İzmir & Kuşadası','Izmir & Kuşadası','ADB','Kuşadası','İzmir ve Kuşadası’nda özel ulaşım.','Private transport in Izmir and Kuşadası.'),
         ('bodrum','Bodrum & Muğla','Bodrum & Muğla','BJV','Bodrum','Bodrum ve Muğla’da özel ulaşım.','Private transport in Bodrum and Muğla.'),
         ('uludag','Uludağ','Uludağ','Bursa','Uludağ','Bursa ve Uludağ’da özel ulaşım.','Private transport in Bursa and Uludağ.')]
+    # Each scene combines separate destination and vehicle photos through organic masks.
+    compositions={
+        'istanbul':('city-istanbul.webp','car-istanbul.webp','M.73 0H1V.86C.79 .79 .63 .67 .48 .53C.37 .44 .29 .43 .39 .32C.49 .21 .51 .07 .73 0Z','M0 .36C.20 .38 .35 .46 .47 .57C.62 .72 .79 .81 1 .90V1H0Z'),
+        'ege':('ege.jpg','service-2.jpg','M1 .40V1H0V.96C.10 .80 .28 .79 .44 .67C.62 .55 .71 .43 1 .40Z','M.69 0H1V.35C.74 .38 .58 .50 .42 .62C.25 .73 .12 .74 0 .88V.42C.24 .41 .44 .35 .53 .23C.59 .15 .62 .05 .69 0Z'),
+        'bodrum':('city-bodrum.webp','car-bodrum.webp','M.78 0H1V.79C.84 .74 .70 .59 .55 .49C.42 .41 .36 .36 .48 .26C.64 .14 .66 .06 .78 0Z','M0 .43C.18 .40 .37 .45 .54 .53C.69 .62 .82 .77 1 .83V1H0Z'),
+        'uludag':('city-uludag.webp','car-uludag.webp','M.70 0H1V.89C.80 .77 .73 .61 .59 .57C.47 .54 .35 .48 .42 .36C.51 .22 .57 .08 .70 0Z','M0 .41C.20 .38 .40 .54 .58 .61C.75 .67 .77 .83 1 .93V1H0Z')
+    }
     slides=[]
     for i,(key,tr,eng,start,end,caption,cap_en) in enumerate(scenes):
-        slides.append(f'<div class="hero-slide {"active" if i==0 else ""}" data-hero-caption="{escape(cap_en if en else caption,quote=True)}"><img src="/assets/hero-{key}.webp" alt="" {"fetchpriority=high" if i==0 else "loading=lazy"}></div>')
+        city,vehicle,city_path,vehicle_path=compositions[key]
+        # Unique clip IDs for each scene, with normalized coordinates at every viewport.
+        masks=f'<svg class="hero-mask-defs" aria-hidden="true" width="0" height="0"><defs><clipPath id="hero-city-{key}" clipPathUnits="objectBoundingBox"><path d="{city_path}"/></clipPath><clipPath id="hero-vehicle-{key}" clipPathUnits="objectBoundingBox"><path d="{vehicle_path}"/></clipPath></defs></svg>'
+        priority='fetchpriority="high"' if i==0 else 'loading="lazy"'
+        slides.append(f'<div class="hero-slide flow-scene flow-{key} {"active" if i==0 else ""}" data-hero-caption="{escape(cap_en if en else caption,quote=True)}">{masks}<div class="flow-photo flow-city" style="clip-path:url(#hero-city-{key})"><img src="/assets/{city}" alt="" {priority}></div><div class="flow-photo flow-vehicle" style="clip-path:url(#hero-vehicle-{key})"><img src="/assets/{vehicle}" alt="" {priority}></div></div>')
     controls=''.join(f'<button type="button" data-slide="{i}" aria-label="{escape(eng if en else tr,quote=True)}" aria-pressed="{str(i==0).lower()}"></button>' for i,(_,tr,eng,*_) in enumerate(scenes))
     icons=['<path d="M17 21l-3.5-7.5L6 10l1.5-1.5 7 1L20 4c1-1 3-1 3 0s0 2-1 3l-5.5 5.5 1 7zM8 15l-4 4m6-1-3 3"/>','<path d="M3 8l4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>','<path d="M5 17v3m14-3v3M5 9l2-5h10l2 5M3 11l2-2h14l2 2v6H3zM7 13h2m6 0h2"/>','<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M5 5a3 3 0 0 0 0 6m14-6a3 3 0 0 1 0 6M1 19v-2a5 5 0 0 1 4-5m18 7v-2a5 5 0 0 0-4-5"/>']
     labels=['Airport Transfers','VIP Transfer','Chauffeur-driven Vehicles','Event Transport'] if en else ['Havalimanı Transferi','VIP Transfer','Şoförlü Araç Kiralama','Organizasyon Ulaşımı']
