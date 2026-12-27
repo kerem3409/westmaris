@@ -189,14 +189,6 @@ body{font-family:Arial,Helvetica,sans-serif}
 .hero-stage .hero-copy{position:absolute;z-index:2;top:0;left:0;right:0;padding:clamp(20px,3vw,40px);pointer-events:none}
 .hero-stage .hero h1{font-size:clamp(35px,3.5vw,58px);line-height:1.05;letter-spacing:-1.8px;max-width:690px;margin:0 0 12px;font-weight:800;text-wrap:balance}
 .hero-stage .hero p{font-size:clamp(15px,1.7vw,21px);line-height:1.35;margin:0;text-shadow:0 1px 9px #071729b0}
-.hero-route{position:absolute;z-index:1;top:36%;left:8%;width:84%;height:auto;max-height:26%;overflow:visible;filter:drop-shadow(0 0 6px #ff9a42);pointer-events:none}
-.hero-route .route-base{fill:none;stroke:#ffd6a0;stroke-width:1.1;stroke-dasharray:2 5;opacity:.65}
-.hero-route .route-light{fill:none;stroke:#ff9e52;stroke-width:2.3;stroke-linecap:round;stroke-dasharray:9 12;animation:hero-route-flow 3s linear infinite}
-.hero-route .route-point{fill:#fff4d9;stroke:#f18a45;stroke-width:2}
-.hero-route .route-halo{fill:none;stroke:#f5a361;stroke-width:1.3;opacity:.7;transform-box:fill-box;transform-origin:center;animation:hero-node 3s ease-in-out infinite}
-.hero-route text{font-size:11px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#142c49;stroke-width:1.7px;stroke-linejoin:round}
-@keyframes hero-route-flow{to{stroke-dashoffset:-42}}
-@keyframes hero-node{0%,100%{transform:scale(.66);opacity:.7}50%{transform:scale(1.2);opacity:.3}}
 .hero-stage .hero-bottom{position:absolute;z-index:3;left:20px;right:20px;bottom:7px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .hero-scene-caption{font-size:13px;font-weight:600;color:#eef4fa;text-shadow:0 1px 7px #00101f;text-align:center}
 .hero-stage .hero-controls{margin:0;gap:13px}
@@ -218,8 +210,7 @@ body{font-family:Arial,Helvetica,sans-serif}
 .hero-stage .field label{font-size:14px}
 .hero-stage .fields .btn{height:50px}
 .hero-stage .form-note{font-size:13px;line-height:1.5}
-.hero-slide:not(.active) .hero-route *{animation-play-state:paused}
-.hero-stage .hero.is-paused .hero-route *, .hero-stage .hero.is-paused .hero-slide img{animation-play-state:paused;transition:none}
+.hero-stage .hero.is-paused .hero-slide img{animation-play-state:paused;transition:none}
 @media(max-width:900px){
  .hero-stage{padding:0 0 18px}
  .hero-stage-inner{display:block}
@@ -232,8 +223,25 @@ body{font-family:Arial,Helvetica,sans-serif}
  .hero-stage .quick-service svg{width:25px;height:25px}
  .hero-stage .booking{padding:0 20px;margin:17px auto 0}
  .hero-stage .bookingbox{padding:19px 17px}
- .hero-stage .hero-route{top:39%;left:8%;width:84%;max-height:24%}
 }
 @media(min-width:600px) and (max-width:900px){.hero-stage .hero{aspect-ratio:1.4}.hero-stage .hero-slide img{object-position:50% 65%}.hero-stage .booking{max-width:720px}}
 @media(max-width:360px){.hero-stage .hero-copy{padding:19px 16px}.hero-stage .hero h1{font-size:28px}.hero-stage .hero{aspect-ratio:.95}.hero-stage .quick-services{margin:0 14px}.hero-stage .quick-service{padding:8px;font-size:13px;gap:7px}.hero-stage .booking{padding:0 14px}.hero-stage .fields{grid-template-columns:1fr}.hero-stage .fields .field{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){.hero-stage .hero-slide,.hero-stage .hero-slide img,.hero-stage .hero-route *{transition:none;animation:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero-stage .hero-slide,.hero-stage .hero-slide img{transition:none;animation:none;transform:none}}
+
+/* Manual controls remain comfortably tappable on a phone. */
+.hero-stage .hero{touch-action:pan-y}
+.hero-stage .hero-bottom{left:12px;right:12px;bottom:6px;gap:1px}
+.hero-stage .hero-controls{gap:8px;align-items:center;justify-content:center;max-width:100%}
+.hero-stage .hero-dots{gap:2px}
+.hero-stage .hero-dots button,.hero-stage .hero-dots button[aria-pressed=true]{width:44px;height:44px;min-width:44px;background:transparent;border:0;border-radius:8px}
+.hero-stage .hero-dots button::before{width:26px;height:5px;border-radius:10px;background:#ffffffa8}
+.hero-stage .hero-dots button[aria-pressed=true]::before{width:35px;height:6px;background:#f18a45}
+.hero-stage .slide-pause,.hero-stage .hero-arrow{display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;line-height:1;border:1px solid #ffffff70;border-radius:50%;background:#10243ab8;color:#fff;cursor:pointer;touch-action:manipulation}
+.hero-stage .slide-pause{font-size:17px}
+.hero-stage .hero-arrow{position:absolute;z-index:3;top:52%;transform:translateY(-50%);padding:0}
+.hero-stage .hero-prev{left:12px}
+.hero-stage .hero-next{right:12px}
+.hero-stage .hero-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero-stage .hero-arrow:hover,.hero-stage .slide-pause:hover{background:#142c49;border-color:#f18a45}
+.hero-stage .hero-controls button:focus-visible,.hero-stage .hero-arrow:focus-visible{outline:2px solid #f18a45;outline-offset:2px}
+@media(max-width:360px){.hero-stage .hero-prev{left:7px}.hero-stage .hero-next{right:7px}.hero-stage .hero-bottom{left:6px;right:6px;bottom:2px}}

@@ -51,12 +51,45 @@ if(form){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const slides=[...document.querySelectorAll('.hero-slide')], dots=[...document.querySelectorAll('[data-slide]')], pause=document.querySelector('.slide-pause');
 if(slides.length&&pause){
- let current=0,timer=null,paused=reduced.matches;
+ let current=0,timer=null,paused=reduced.matches,touchStart=null;
  const hero=slides[0].closest('.hero'),caption=hero.querySelector('.hero-scene-caption');
  const en=document.documentElement.lang==='en';
- function go(i){current=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('active',j===current));dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(j===current)));if(caption)caption.textContent=slides[current].dataset.heroCaption||''}
- function update(){clearInterval(timer);timer=null;hero.classList.toggle('is-paused',paused);pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?(en?'Play slideshow':'Görselleri oynat'):(en?'Pause slideshow':'Görselleri duraklat'));if(!paused&&!document.hidden)timer=setInterval(()=>go(current+1),7000)}
- dots.forEach((d,i)=>d.addEventListener('click',()=>{go(i);update()}));pause.addEventListener('click',()=>{paused=!paused;update()});document.addEventListener('visibilitychange',update);reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;update()});update();
+ function go(i){
+  current=(i+slides.length)%slides.length;
+  slides.forEach((s,j)=>s.classList.toggle('active',j===current));
+  dots.forEach((d,j)=>d.setAttribute('aria-pressed',String(j===current)));
+  if(caption)caption.textContent=slides[current].dataset.heroCaption||'';
+ }
+ function update(){
+  clearInterval(timer);timer=null;
+  hero.classList.toggle('is-paused',paused);
+  pause.textContent=paused?'▶':'Ⅱ';
+  pause.setAttribute('aria-label',paused?(en?'Play slideshow':'Görselleri oynat'):(en?'Pause slideshow':'Görselleri duraklat'));
+  if(!paused&&!document.hidden&&!touchStart)timer=setInterval(()=>go(current+1),7000);
+ }
+ function manual(i){go(i);update()}
+ dots.forEach((d,i)=>d.addEventListener('click',()=>manual(i)));
+ hero.querySelector('.hero-prev')?.addEventListener('click',()=>manual(current-1));
+ hero.querySelector('.hero-next')?.addEventListener('click',()=>manual(current+1));
+ pause.addEventListener('click',()=>{paused=!paused;update()});
+ hero.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();manual(current+(e.key==='ArrowRight'?1:-1))}
+ });
+ hero.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||e.target.closest('button'))return;
+  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};update();
+ },{passive:true});
+ hero.addEventListener('touchend',e=>{
+  if(!touchStart)return;
+  const start=touchStart;touchStart=null;
+  const t=e.changedTouches[0];
+  if(t){const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){manual(current+(dx<0?1:-1));return}}
+  update();
+ },{passive:true});
+ hero.addEventListener('touchcancel',()=>{touchStart=null;update()},{passive:true});
+ document.addEventListener('visibilitychange',update);
+ reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;update()});
+ update();
 }
 if(form){
  const service=form.querySelector('#service'),cards=[...document.querySelectorAll('[data-quick-service]')];
