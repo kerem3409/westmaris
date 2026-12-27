@@ -49,30 +49,22 @@ def write(path,html):
     p=D/path/'index.html' if path else D/'index.html'
     p.parent.mkdir(parents=True,exist_ok=True);p.write_text(html,encoding='utf-8')
 def cinematic_hero(en, h):
+    # Use the approved photo pairs as complete frames; captions are real, localized HTML.
     scenes=[
-        ('istanbul','İstanbul','Istanbul','IST','SAW','İstanbul ve çevresinde özel ulaşım.','Private transport in and around Istanbul.'),
-        ('ege','İzmir & Kuşadası','Izmir & Kuşadası','ADB','Kuşadası','İzmir ve Kuşadası’nda özel ulaşım.','Private transport in Izmir and Kuşadası.'),
-        ('bodrum','Bodrum & Muğla','Bodrum & Muğla','BJV','Bodrum','Bodrum ve Muğla’da özel ulaşım.','Private transport in Bodrum and Muğla.'),
-        ('uludag','Uludağ','Uludağ','Bursa','Uludağ','Bursa ve Uludağ’da özel ulaşım.','Private transport in Bursa and Uludağ.')]
-    # Photographs have independent, full-width panels; the shallow curve touches only their join.
-    compositions={
-        'istanbul':('city-istanbul.webp','car-istanbul-forecourt.webp'),
-        'ege':('ege.jpg','service-1.jpg'),
-        'bodrum':('city-bodrum.webp','car-bodrum.webp'),
-        'uludag':('city-uludag.webp','car-uludag.webp')
-    }
+        ('airport','Havalimanı Transferi','Airport Transfer','Havalimanında karşılama ve VIP Vito','Airport pickup and VIP Vito'),
+        ('wedding','Özel Organizasyonlar','Special Events','Düğün için çiçeklerle süslenmiş VIP Vito','Decorated VIP Vito for a wedding'),
+        ('vip','VIP Transfer','VIP Transfer','Kurumsal etkinlik ve özel araçlar','Corporate event and private vehicles'),
+        ('group','Tur Organizasyonları','Tour Transport','Tur organizasyonlarına Sprinter araç tahsisi','Sprinter transport for organised group tours')
+    ]
     slides=[]
-    for i,(key,tr,eng,start,end,caption,cap_en) in enumerate(scenes):
-        city,vehicle=compositions[key]
+    for i,(key,tr,eng,alt_tr,alt_en) in enumerate(scenes):
         priority='fetchpriority="high"' if i==0 else 'loading="lazy"'
-        masks=f'<svg class="hero-mask-defs" aria-hidden="true" width="0" height="0"><defs><clipPath id="hero-city-{key}" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.975C.67 .90 .34 1.05 0 .975Z"/></clipPath></defs></svg>'
-        wave='<svg class="flow-wave" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M0 975 C340 1050 670 900 1000 975" fill="none" stroke="#f18a45" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>'
-        slides.append(f'<div class="hero-slide flow-scene flow-{key} {"active" if i==0 else ""}" data-hero-caption="{escape(cap_en if en else caption,quote=True)}">{masks}<div class="flow-vehicle" style="--vehicle-image:url(/assets/{vehicle})"><img src="/assets/{vehicle}" alt="" {priority}></div><div class="flow-city" style="clip-path:url(#hero-city-{key})"><img src="/assets/{city}" alt="" {priority}></div>{wave}</div>')
+        slides.append(f'<div class="hero-slide service-scene {"active" if i==0 else ""}" data-hero-caption="{escape(eng if en else tr,quote=True)}"><img src="/assets/slide-{key}.webp" width="752" height="497" alt="{escape(alt_en if en else alt_tr,quote=True)}" {priority}></div>')
     icons=['<path d="M17 21l-3.5-7.5L6 10l1.5-1.5 7 1L20 4c1-1 3-1 3 0s0 2-1 3l-5.5 5.5 1 7zM8 15l-4 4m6-1-3 3"/>','<path d="M3 8l4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>','<path d="M5 17v3m14-3v3M5 9l2-5h10l2 5M3 11l2-2h14l2 2v6H3zM7 13h2m6 0h2"/>','<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M5 5a3 3 0 0 0 0 6m14-6a3 3 0 0 1 0 6M1 19v-2a5 5 0 0 1 4-5m18 7v-2a5 5 0 0 0-4-5"/>']
     labels=['Airport Transfers','VIP Transfer','Chauffeur-driven Vehicles','Event Transport'] if en else ['Havalimanı Transferi','VIP Transfer','Şoförlü Araç Kiralama','Organizasyon Ulaşımı']
     values=['airport','vip','chauffeur','event']
     quick=''.join(f'<a class="quick-service" href="{h}hizmetler/{item[0]}/" data-quick-service="{values[i]}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icons[i]}</svg><span>{labels[i]}</span></a>' for i,item in enumerate(services))
-    return f"""<section class="hero-stage"><div class="hero-stage-inner"><div class="hero-showcase"><div class="hero" role="region" aria-label="{'Destination slideshow' if en else 'Destinasyon görselleri'}"><div class="hero-copy"><p class="hero-eyebrow">{'MARMARA • AEGEAN REGION' if en else 'MARMARA • EGE BÖLGESİ'}</p><h1>{'VIP transfers &amp; chauffeur services' if en else 'VIP transfer ve şoförlü araç hizmetleri'}</h1></div><div class="hero-visual"><div class="hero-media" aria-hidden="true">{''.join(slides)}</div><button class="hero-arrow hero-prev" type="button" aria-label="{'Previous image' if en else 'Önceki görsel'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="hero-arrow hero-next" type="button" aria-label="{'Next image' if en else 'Sonraki görsel'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="hero-bottom"><span class="hero-scene-caption">{scenes[0][6] if en else scenes[0][5]}</span><div class="hero-controls" aria-label="{'Slideshow controls' if en else 'Görsel geçişleri'}"><button type="button" class="slide-pause" aria-label="{'Pause slideshow' if en else 'Görselleri duraklat'}">Ⅱ</button></div></div></div></div><div class="quick-services" aria-label="{'Services' if en else 'Hizmetlerimiz'}">{quick}</div>{form(en)}</div></section>"""
+    return f"""<section class="hero-stage"><div class="hero-stage-inner"><div class="hero-showcase"><div class="hero" role="region" aria-label="{'Service slideshow' if en else 'Hizmet görselleri'}"><div class="hero-copy"><p class="hero-eyebrow">{'MARMARA • AEGEAN REGION' if en else 'MARMARA • EGE BÖLGESİ'}</p><h1>{'VIP transfers &amp; chauffeur services' if en else 'VIP transfer ve şoförlü araç hizmetleri'}</h1></div><div class="hero-visual"><div class="hero-media" aria-hidden="true">{''.join(slides)}</div><button class="hero-arrow hero-prev" type="button" aria-label="{'Previous image' if en else 'Önceki görsel'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="hero-arrow hero-next" type="button" aria-label="{'Next image' if en else 'Sonraki görsel'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="hero-bottom"><span class="hero-scene-caption">{scenes[0][2] if en else scenes[0][1]}</span><div class="hero-controls" aria-label="{'Slideshow controls' if en else 'Görsel geçişleri'}"><button type="button" class="slide-pause" aria-label="{'Pause slideshow' if en else 'Görselleri duraklat'}">Ⅱ</button></div></div></div></div><div class="quick-services" aria-label="{'Services' if en else 'Hizmetlerimiz'}">{quick}</div>{form(en)}</div></section>"""
 
 def home(en):
     h='/en/' if en else '/'
