@@ -37,11 +37,25 @@ if(form){
  setService(query.get('service')||(query.get('mode')==='hire'?'event':query.get('mode')==='transfer'?'airport':''));
  if(query.get('from'))setLocation('origin',query.get('from'));
  if(query.get('to'))setLocation('destination',query.get('to'));
+ const pax=form.querySelector('#pax'),suggestion=form.querySelector('#pax-suggestion');
+ function vehicleSuggestion(){
+  const n=Number(pax.value);
+  if(!pax.value||!pax.validity.valid||n<1){suggestion.textContent='';return;}
+  const chosen=n<=5?'Vito / VIP Vito':n<=10?'Sprinter':en?'Group vehicle / multiple vehicles':'Grup aracı / birden fazla araç';
+  suggestion.textContent=(en?'Suggested: ':'Önerilen: ')+chosen;
+  return chosen;
+ }
+ pax.addEventListener('input',vehicleSuggestion);vehicleSuggestion();
  const date=form.querySelector('#date'),local=new Date();local.setMinutes(local.getMinutes()-local.getTimezoneOffset());date.min=local.toISOString().slice(0,16);
  form.addEventListener('input',()=>document.querySelector('.confirmation')?.classList.remove('show'));
  form.addEventListener('submit',e=>{
   e.preventDefault();const value=new FormData(form),label=service.selectedOptions[0].textContent;
   const lines=en?['Private transport request','Service: '+label,'Pickup: '+value.get('origin'),'Destination / itinerary: '+value.get('destination'),'Date: '+value.get('date').replace('T',' '),'Passengers: '+value.get('pax')]:['Özel ulaşım talebi','Hizmet: '+label,'Alış: '+value.get('origin'),'Varış / güzergâh: '+value.get('destination'),'Tarih: '+value.get('date').replace('T',' '),'Yolcu: '+value.get('pax')];
+  const vehicle=vehicleSuggestion();
+  if(vehicle)lines.push((en?'Suggested vehicle: ':'Önerilen araç: ')+vehicle);
+  for(const [key,trLabel,enLabel] of [['flight','Uçuş numarası','Flight number'],['luggage','Valiz sayısı','Suitcases'],['notes','Özel istekler','Special requests']]){
+   const raw=value.get(key);if(raw!==null&&String(raw).trim()!=='')lines.push((en?enLabel:trLabel)+': '+String(raw).trim());
+  }
   const panel=document.querySelector('.confirmation');panel.classList.add('show');panel.querySelector('textarea').value=lines.join('\n');panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
  document.querySelector('#copy').addEventListener('click',async()=>{const t=document.querySelector('.confirmation textarea');try{await navigator.clipboard.writeText(t.value);document.querySelector('#copystatus').textContent=en?'Copied.':'Kopyalandı.'}catch{t.focus();t.select();document.querySelector('#copystatus').textContent=en?'Select and copy the text.':'Metni seçip kopyalayabilirsiniz.'}});
@@ -110,40 +124,34 @@ if('IntersectionObserver' in window&&!reduced.matches){const observer=new Inters
 // Service map: select and filter actual named locations; no live tracking.
 const coverage=document.querySelector('[data-coverage-map]');
 if(coverage){
- const en=document.documentElement.lang==='en',nodes=[...coverage.querySelectorAll('[data-map-point]')],filters=[...coverage.querySelectorAll('[data-map-filter]')],details=[...coverage.querySelectorAll('[data-map-detail]')],connections=[...coverage.querySelectorAll('.map-connection')],pause=coverage.querySelector('.map-pause');
+ const en=document.documentElement.lang==='en',nodes=[...coverage.querySelectorAll('[data-map-point]')],filters=[...coverage.querySelectorAll('[data-map-filter]')],details=[...coverage.querySelectorAll('[data-map-detail]')],connections=[...coverage.querySelectorAll('.map-connection')],pause=coverage.querySelector('.map-pause'),locationMenu=coverage.querySelector('#map-location');
+ const groups=[...locationMenu.querySelectorAll('optgroup')].map(group=>group.cloneNode(true));
  let region='all',selected='ist',paused=reduced.matches;
- function select(key){
-  selected=key;
+ function select(key,interactive=false){
+  const marker=nodes.find(n=>n.dataset.mapPoint===key);
+  if(!marker||(region!=='all'&&marker.dataset.region!==region))return;
+  selected=key;locationMenu.value=key;
   nodes.forEach(n=>{const active=n.dataset.mapPoint===key;n.classList.toggle('selected',active);n.setAttribute('aria-pressed',String(active))});
   details.forEach(d=>d.hidden=d.dataset.mapDetail!==key);
   connections.forEach(c=>c.classList.toggle('highlight',c.dataset.start===key||c.dataset.end===key));
+  if(interactive){
+   coverage.classList.add('has-active-selection');
+   // Move only the selected map marker above its neighbours; preserve focus.
+   if(document.activeElement!==marker)marker.parentNode.appendChild(marker);
+  }
  }
  function filter(next){
   region=next;filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapFilter===next)));
-  nodes.forEach(n=>{const excluded=next!=='all'&&n.dataset.region!==next;if(n.tagName.toLowerCase()==='button')n.hidden=excluded;else{n.classList.toggle('dimmed',excluded);n.setAttribute('tabindex',excluded?'-1':'0');n.setAttribute('aria-hidden',String(excluded))}});
+  nodes.forEach(n=>{const excluded=next!=='all'&&n.dataset.region!==next;n.classList.toggle('dimmed',excluded);n.setAttribute('tabindex',excluded?'-1':'0');n.setAttribute('aria-hidden',String(excluded))});
   connections.forEach(c=>c.classList.toggle('dimmed',next!=='all'&&c.dataset.region!==next));
-  if(!nodes.some(n=>n.dataset.mapPoint===selected&&(next==='all'||n.dataset.region===next)))select(next==='ege'?'adb':'ist');
+  locationMenu.replaceChildren(...groups.filter(g=>next==='all'||g.dataset.region===next).map(g=>g.cloneNode(true)));
+  const valid=nodes.some(n=>n.dataset.mapPoint===selected&&(next==='all'||n.dataset.region===next));
+  select(valid?selected:next==='ege'?'adb':'ist',true);
  }
+ locationMenu.addEventListener('change',()=>select(locationMenu.value,true));
  nodes.forEach(n=>{
-  const isList=n.tagName.toLowerCase()==='button';
-  n.addEventListener('click',e=>{
-   select(n.dataset.mapPoint);
-   coverage.classList.add('has-active-selection');
-   if(isList){
-    const marker=nodes.find(m=>m.tagName.toLowerCase()==='g'&&m.dataset.mapPoint===n.dataset.mapPoint);
-    if(marker){
-     // Draw the chosen marker above adjacent points without moving list focus.
-     marker.parentNode.appendChild(marker);
-     if(e.detail>0&&matchMedia('(max-width:740px)').matches){
-      const bounds=marker.getBoundingClientRect();
-      if(bounds.top<90||bounds.bottom>window.innerHeight-24){
-       coverage.querySelector('.map-visual').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
-      }
-     }
-    }
-   }
-  });
-  if(!isList)n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.dataset.mapPoint);coverage.classList.add('has-active-selection')}});
+  n.addEventListener('click',()=>select(n.dataset.mapPoint,true));
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.dataset.mapPoint,true)}});
  });
  filters.forEach(b=>b.addEventListener('click',()=>filter(b.dataset.mapFilter)));
  function updatePause(){coverage.classList.toggle('paused',paused);pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?(en?'Resume movement':'Hareketi başlat'):(en?'Pause movement':'Hareketi duraklat')}
